@@ -124,3 +124,57 @@ def test_recap_latest_fallback_without_sms(cfg):
     url = r.json()["url"]
     assert url.startswith("/recap/")
     assert client.get(url).status_code == 200
+
+
+def test_call_me_limit_per_number(cfg):
+    tw = FakeTwilio()
+    client, _ = client_for(replace(cfg, demo_calls_per_number=2), twilio=tw)
+    body = {"to": "+4915112345678", "code": "judge-2027"}
+    assert [client.post("/api/call", json=body).status_code for _ in range(3)] == [200, 200, 429]
+    # The same number written differently shares the limit; another number has its own.
+    assert client.post("/api/call", json={**body, "to": "+49 1511 2345678"}).status_code == 429
+    assert client.post("/api/call", json={**body, "to": "+4915199999999"}).status_code == 200
+    assert len(tw.calls_made) == 3
+    assert tw.calls_made[0]["time_limit"] == 600
+
+
+def test_call_me_limit_per_day_survives_restart(cfg):
+    cfg = replace(cfg, demo_calls_per_day=2)
+    client, _ = client_for(cfg, twilio=FakeTwilio())
+    for n in (1, 2):
+        assert client.post("/api/call", json={"to": f"+491511234567{n}", "code": "judge-2027"}).status_code == 200
+    again, _ = client_for(cfg, twilio=FakeTwilio())
+    r = again.post("/api/call", json={"to": "+4915112345673", "code": "judge-2027"})
+    assert r.status_code == 429 and "+15550001111" in r.json()["detail"]
+
+
+def test_call_limit_window_expires(cfg):
+    client, store = client_for(replace(cfg, demo_calls_per_number=1), twilio=FakeTwilio())
+    body = {"to": "+4915112345678", "code": "judge-2027"}
+    assert client.post("/api/call", json=body).status_code == 200
+    assert client.post("/api/call", json=body).status_code == 429
+    store._db.execute("UPDATE demo_calls SET created = created - 86401")
+    assert client.post("/api/call", json=body).status_code == 200
+
+
+def test_failed_or_rejected_calls_do_not_use_the_limit(cfg):
+    class Broken(FakeTwilio):
+        def _call(self, **kw):
+            raise RuntimeError("unverified number")
+
+    cfg = replace(cfg, demo_calls_per_number=1)
+    body = {"to": "+4915112345678", "code": "judge-2027"}
+    broken, _ = client_for(cfg, twilio=Broken())
+    assert broken.post("/api/call", json=body).status_code == 502
+    assert broken.post("/api/call", json={**body, "code": "wrong"}).status_code == 403
+    working, _ = client_for(cfg, twilio=FakeTwilio())
+    assert working.post("/api/call", json=body).status_code == 200
+
+
+def test_parallel_requests_cannot_exceed_the_limit(cfg):
+    from concurrent.futures import ThreadPoolExecutor
+
+    store = Store(cfg.db_path)
+    with ThreadPoolExecutor(8) as pool:
+        got = list(pool.map(lambda _: store.reserve_demo_call("+4915112345678", 5, 40)[0], range(40)))
+    assert sum(r is not None for r in got) == 5

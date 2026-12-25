@@ -51,7 +51,35 @@ class Store:
             """CREATE TABLE IF NOT EXISTS recaps (
                 token TEXT PRIMARY KEY, learner_key TEXT, created REAL, data TEXT NOT NULL)"""
         )
+        self._db.execute(
+            """CREATE TABLE IF NOT EXISTS demo_calls (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, created REAL NOT NULL)"""
+        )
         self._db.commit()
+
+    # ---- demo call limits -----------------------------------------------
+    def reserve_demo_call(self, phone: str, per_number: int, per_day: int) -> tuple[int | None, str]:
+        """Claim one outbound demo call. Returns (reservation id, "") or (None, reason).
+
+        Checking and claiming happen under one lock, so parallel requests can't exceed a limit.
+        """
+        key, now = phone_key(phone), time.time()
+        with self._lock:
+            self._db.execute("DELETE FROM demo_calls WHERE created < ?", (now - 86400,))
+            total = self._db.execute("SELECT COUNT(*) FROM demo_calls").fetchone()[0]
+            mine = self._db.execute("SELECT COUNT(*) FROM demo_calls WHERE key=?", (key,)).fetchone()[0]
+            reason = "number" if mine >= per_number else "day" if total >= per_day else ""
+            rowid = None
+            if not reason:
+                rowid = self._db.execute("INSERT INTO demo_calls(key, created) VALUES(?, ?)", (key, now)).lastrowid
+            self._db.commit()
+        return rowid, reason
+
+    def release_demo_call(self, reservation: int) -> None:
+        """Give a claim back when the call could not be started."""
+        with self._lock:
+            self._db.execute("DELETE FROM demo_calls WHERE id=?", (reservation,))
+            self._db.commit()
 
     # ---- learners -------------------------------------------------------
     def get_learner(self, phone: str) -> Learner:

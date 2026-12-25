@@ -50,6 +50,10 @@ class Settings:
 
     # Demo "call me" endpoint protection (judges enter this code on the landing page).
     demo_access_code: str = field(default_factory=lambda: os.getenv("DEMO_ACCESS_CODE", ""))
+    # Every outbound demo call costs money, so cap them over a rolling 24 hours.
+    demo_calls_per_number: int = field(default_factory=lambda: int(os.getenv("DEMO_CALLS_PER_NUMBER", "5")))
+    demo_calls_per_day: int = field(default_factory=lambda: int(os.getenv("DEMO_CALLS_PER_DAY", "40")))
+    demo_call_max_sec: int = field(default_factory=lambda: int(os.getenv("DEMO_CALL_MAX_SEC", "600")))
 
     # Storage
     db_path: str = field(default_factory=lambda: os.getenv("DB_PATH", "sprechstunde.db"))

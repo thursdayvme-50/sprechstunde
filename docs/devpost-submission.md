@@ -59,5 +59,5 @@ morning at 8"), more languages, and exam simulation for telc/Goethe oral exams.
 twilio, conversationrelay, python, fastapi, websockets, anthropic-claude, openai, deepseek, deepgram, elevenlabs, sqlite, docker
 
 ## Testing instructions
-Call **+1 570 376 8002**, or open **https://YOUR-APP/** and enter your phone number + access code **sprechstunde-2027** to receive a call.
+Call **+1 570 376 8002**, or open **https://YOUR-APP/** and enter your phone number + access code **YOUR-ACCESS-CODE** to receive a call (fill the code in on Devpost only, never in this repository).
 Try: "Gestern ich habe nach Berlin gegangen." Press 3 for an English explanation, 0 to finish and get the recap SMS (or click **Latest recap** on the landing page with the same number and access code).

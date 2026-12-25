@@ -51,6 +51,11 @@ sequenceDiagram
 | Claude / OpenAI streaming adapters with tool calling | `app/llm.py` |
 | Learner memory + recaps (phone numbers stored only as salted hashes) | `app/store.py` |
 
+### Call limits
+"Call me" needs the access code and is capped over a rolling 24 hours: 5 calls per number and 40 in total, each up to
+10 minutes. Change this with `DEMO_CALLS_PER_NUMBER`, `DEMO_CALLS_PER_DAY` and `DEMO_CALL_MAX_SEC`. Dialling Lena's
+number directly is not limited.
+
 ### Keypad shortcuts during a call
 `1` slower & simpler · `2` new topic · `3` explain the last correction in English · `0` finish & get recap
 

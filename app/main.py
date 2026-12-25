@@ -3,7 +3,7 @@
 POST /twiml          Twilio voice webhook -> TwiML that connects the call to ConversationRelay
 WS   /ws             ConversationRelay WebSocket (one per call)
 POST /connect-action Called by Twilio after the relay session ends
-POST /api/call       Demo: Lena calls a judge's phone (protected by DEMO_ACCESS_CODE)
+POST /api/call       Demo: Lena calls a judge's phone (protected by DEMO_ACCESS_CODE and daily limits)
 GET  /recap/{token}  After-call recap page (linked from the SMS)
 GET  /               Landing page with a "call me" form
 """
@@ -174,9 +174,24 @@ def create_app(cfg: Settings | None = None, llm: LLMProvider | None = None, stor
         client = get_twilio()
         if client is None:
             raise HTTPException(status_code=503, detail="Twilio is not configured")
-        call = await asyncio.to_thread(
-            client.calls.create, to=to, from_=cfg.twilio_phone_number, url=f"{cfg.public_url}/twiml"
-        )
+        reservation, reason = store.reserve_demo_call(to, cfg.demo_calls_per_number, cfg.demo_calls_per_day)
+        if reservation is None:
+            who = "this number" if reason == "number" else "the demo"
+            raise HTTPException(
+                status_code=429,
+                detail=f"Daily call limit reached for {who}. Please dial {cfg.twilio_phone_number} instead.",
+            )
+        try:
+            call = await asyncio.to_thread(
+                client.calls.create, to=to, from_=cfg.twilio_phone_number, url=f"{cfg.public_url}/twiml",
+                time_limit=cfg.demo_call_max_sec,
+            )
+        except Exception as exc:
+            store.release_demo_call(reservation)
+            log.warning("demo call not started: %s", exc)
+            raise HTTPException(
+                status_code=502, detail="The call could not be started. Please check the number and try again."
+            ) from exc
         return {"status": "calling", "sid": call.sid}
 
     @app.post("/api/recap-latest")

@@ -38,8 +38,15 @@ services:
         value: speech
       - key: SILENCE_TIMEOUT_SEC
         value: "20"
+      # Set in the Render dashboard. Never commit it: anyone who has it can place calls on this account.
       - key: DEMO_ACCESS_CODE
-        value: sprechstunde-2027
+        sync: false
+      - key: DEMO_CALLS_PER_NUMBER
+        value: "5"
+      - key: DEMO_CALLS_PER_DAY
+        value: "40"
+      - key: DEMO_CALL_MAX_SEC
+        value: "600"
       - key: DB_PATH
         value: /tmp/sprechstunde.db
       - key: PHONE_HASH_SALT
