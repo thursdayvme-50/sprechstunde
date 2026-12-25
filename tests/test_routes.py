@@ -4,7 +4,9 @@ import json
 from dataclasses import replace
 from types import SimpleNamespace
 
+import pytest
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 from twilio.request_validator import RequestValidator
 
 from app.main import create_app
@@ -178,3 +180,36 @@ def test_parallel_requests_cannot_exceed_the_limit(cfg):
     with ThreadPoolExecutor(8) as pool:
         got = list(pool.map(lambda _: store.reserve_demo_call("+4915112345678", 5, 40)[0], range(40)))
     assert sum(r is not None for r in got) == 5
+
+
+def test_websocket_rejects_fake_calls(cfg):
+    tw = FakeTwilio()
+    llm = FakeLLM([text("Tschüss!") + [tool("end_call", praise="x", practise="y")]])
+    client, _ = client_for(replace(cfg, validate_twilio_signature=True), llm=llm, twilio=tw)
+    wrong = RequestValidator("another-token").compute_signature("wss://example.ngrok.app/ws", {})
+    for headers in ({}, {"X-Twilio-Signature": "nope"}, {"X-Twilio-Signature": wrong}):
+        with pytest.raises(WebSocketDisconnect) as err:
+            with client.websocket_connect("/ws", headers=headers) as ws:
+                ws.send_text(json.dumps(SETUP))
+                ws.receive_text()
+        assert err.value.code == 1008
+    assert not tw.sms and not llm.calls
+
+
+def test_websocket_rejects_when_auth_token_is_missing(cfg):
+    client, _ = client_for(replace(cfg, validate_twilio_signature=True, twilio_auth_token=""), twilio=FakeTwilio())
+    sig = RequestValidator("").compute_signature("wss://example.ngrok.app/ws", {})
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect("/ws", headers={"X-Twilio-Signature": sig}):
+            pass
+
+
+@pytest.mark.parametrize("url", ["wss://example.ngrok.app/ws", "wss://example.ngrok.app/ws/", "https://example.ngrok.app/ws"])
+def test_websocket_accepts_signed_twilio_call(cfg, url):
+    cfg = replace(cfg, validate_twilio_signature=True)
+    client, _ = client_for(cfg, llm=FakeLLM([text("Hallo!")]), twilio=FakeTwilio())
+    sig = RequestValidator(cfg.twilio_auth_token).compute_signature(url, {})
+    with client.websocket_connect("/ws", headers={"X-Twilio-Signature": sig}) as ws:
+        ws.send_text(json.dumps(SETUP))
+        ws.send_text(json.dumps({"type": "prompt", "voicePrompt": "Hallo", "last": True}))
+        assert json.loads(ws.receive_text())["token"] == "Hallo!"

@@ -103,6 +103,24 @@ def create_app(cfg: Settings | None = None, llm: LLMProvider | None = None, stor
                 raise HTTPException(status_code=403, detail="invalid Twilio signature")
         return form
 
+    def ws_signature_ok(ws: WebSocket) -> bool:
+        """Twilio signs the WebSocket handshake with the URL from our TwiML and no parameters.
+
+        Without this check anyone could fake a call: spend LLM credit and text recaps to any number.
+        """
+        if not cfg.validate_twilio_signature:
+            return True
+        sig = ws.headers.get("X-Twilio-Signature", "")
+        if not (cfg.twilio_auth_token and sig):
+            return False
+        from twilio.request_validator import RequestValidator
+
+        validator = RequestValidator(cfg.twilio_auth_token)
+        # Same endpoint, written the ways a proxy or Twilio may write it.
+        base = cfg.ws_url
+        urls = [base, base + "/", base.replace("wss://", "https://", 1), base.replace("wss://", "https://", 1) + "/"]
+        return any(validator.validate(url, {}, sig) for url in urls)
+
     async def send_recap(lesson: Lesson, caller: str, recap: dict[str, Any]) -> None:
         token = store.save_recap(lesson.learner.key, recap)
         url = f"{cfg.public_url}/recap/{token}"
@@ -139,6 +157,10 @@ def create_app(cfg: Settings | None = None, llm: LLMProvider | None = None, stor
 
     @app.websocket("/ws")
     async def relay_ws(ws: WebSocket) -> None:
+        if not ws_signature_ok(ws):
+            log.warning("rejected WebSocket without a valid Twilio signature (expected URL %s)", cfg.ws_url)
+            await ws.close(code=1008)
+            return
         await ws.accept()
 
         async def send(msg: dict[str, Any]) -> None:

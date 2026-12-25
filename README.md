@@ -51,6 +51,11 @@ sequenceDiagram
 | Claude / OpenAI streaming adapters with tool calling | `app/llm.py` |
 | Learner memory + recaps (phone numbers stored only as salted hashes) | `app/store.py` |
 
+### Only real Twilio calls
+Both the webhooks and the `/ws` handshake must carry a valid `X-Twilio-Signature`, so nobody can fake a call. If real calls
+are rejected, check that `PUBLIC_URL` is exactly the address Twilio uses and that `TWILIO_AUTH_TOKEN` is current.
+`VALIDATE_TWILIO_SIGNATURE=false` turns this off for local tests only.
+
 ### Call limits
 "Call me" needs the access code and is capped over a rolling 24 hours: 5 calls per number and 40 in total, each up to
 10 minutes. Change this with `DEMO_CALLS_PER_NUMBER`, `DEMO_CALLS_PER_DAY` and `DEMO_CALL_MAX_SEC`. Dialling Lena's
