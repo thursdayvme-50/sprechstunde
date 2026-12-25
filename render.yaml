@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: sprechstunde
+    runtime: docker
+    region: frankfurt
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        value: "+15703768002"
+      - key: VALIDATE_TWILIO_SIGNATURE
+        value: "true"
+      - key: SEND_SMS_RECAP
+        value: "true"
+      - key: LLM_PROVIDER
+        value: deepseek
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: DEEPSEEK_MODEL
+        value: deepseek-chat
+      - key: LLM_MAX_TOKENS
+        value: "400"
+      - key: TTS_PROVIDER
+        value: ElevenLabs
+      - key: VOICE_DE
+        value: 7eVMgwCnXydb3CikjV7a
+      - key: VOICE_EN
+        value: 56AoDkrOh6qfVPDXZ7Pt
+      - key: TRANSCRIPTION_PROVIDER
+        value: Deepgram
+      - key: INTERRUPT_SENSITIVITY
+        value: medium
+      - key: WELCOME_GREETING_INTERRUPTIBLE
+        value: speech
+      - key: SILENCE_TIMEOUT_SEC
+        value: "20"
+      - key: DEMO_ACCESS_CODE
+        value: sprechstunde-2027
+      - key: DB_PATH
+        value: /tmp/sprechstunde.db
+      - key: PHONE_HASH_SALT
+        generateValue: true

@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eef2ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <text x="64" y="64" font-size="34" font-weight="800" fill="#0f172a">Sprechstunde — Real-Time Voice AI Architecture</text>
+  <text x="64" y="96" font-size="17" fill="#475569">Twilio Programmable Voice + ConversationRelay · FastAPI WebSocket · Streaming LLM + Tools · SQLite Memory</text>
+
+  <!-- Box 1: Caller -->
+  <g filter="url(#shadow)">
+    <rect x="64" y="155" width="230" height="220" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="64" y="155" width="230" height="44" rx="16" fill="#0f172a"/>
+    <rect x="64" y="183" width="230" height="16" fill="#0f172a"/>
+    <text x="179" y="183" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">1. Caller (Any Phone)</text>
+  </g>
+  <text x="84" y="232" font-size="15" font-weight="600" fill="#1e293b">Inbound or Outbound PSTN</text>
+  <text x="84" y="260" font-size="14" fill="#475569">• Speaks German (A1–C1)</text>
+  <text x="84" y="284" font-size="14" fill="#475569">• Barge-in anytime</text>
+  <text x="84" y="308" font-size="14" fill="#475569">• DTMF Keypad:</text>
+  <text x="96" y="330" font-size="13" fill="#64748b">1 slower · 2 topic · 3 EN · 0 end</text>
+  <text x="84" y="356" font-size="13" fill="#0b57d0" font-weight="600">Zero app install required</text>
+
+  <!-- Box 2: Twilio ConversationRelay -->
+  <g filter="url(#shadow)">
+    <rect x="356" y="155" width="270" height="220" rx="16" fill="#ffffff" stroke="#f22f46" stroke-width="2"/>
+    <rect x="356" y="155" width="270" height="44" rx="16" fill="#f22f46"/>
+    <rect x="356" y="183" width="270" height="16" fill="#f22f46"/>
+    <text x="491" y="183" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">2. Twilio ConversationRelay</text>
+  </g>
+  <text x="376" y="230" font-size="15" font-weight="600" fill="#1e293b">Managed Voice Media Pipeline</text>
+  <text x="376" y="258" font-size="14" fill="#475569">• STT: Deepgram (de-DE / en-US)</text>
+  <text x="376" y="282" font-size="14" fill="#475569">• TTS: ElevenLabs streaming</text>
+  <text x="376" y="306" font-size="14" fill="#475569">• Dynamic &lt;Language&gt; switch</text>
+  <text x="376" y="330" font-size="14" fill="#475569">• Interrupt &amp; utteranceUntilInterrupt</text>
+  <text x="376" y="356" font-size="13" fill="#b91c1c" font-weight="600">POST /twiml + WS /ws JSON</text>
+
+  <!-- Box 3: FastAPI Server -->
+  <g filter="url(#shadow)">
+    <rect x="688" y="155" width="265" height="220" rx="16" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="688" y="155" width="265" height="44" rx="16" fill="#2563eb"/>
+    <rect x="688" y="183" width="265" height="16" fill="#2563eb"/>
+    <text x="820" y="183" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">3. FastAPI (app/main.py)</text>
+  </g>
+  <text x="708" y="230" font-size="15" font-weight="600" fill="#1e293b">RelaySession (app/relay.py)</text>
+  <text x="708" y="258" font-size="14" fill="#475569">• Validates X-Twilio-Signature</text>
+  <text x="708" y="282" font-size="14" fill="#475569">• Streams text tokens to Twilio</text>
+  <text x="708" y="306" font-size="14" fill="#475569">• Cancels &amp; trims on interrupt</text>
+  <text x="708" y="330" font-size="14" fill="#475569">• One-shot silence reprompt</text>
+  <text x="708" y="356" font-size="13" fill="#1d4ed8" font-weight="600">POST /api/call &amp; GET /recap/{token}</text>
+
+  <!-- Box 4: Streaming LLM -->
+  <g filter="url(#shadow)">
+    <rect x="1008" y="155" width="212" height="220" rx="16" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="1008" y="155" width="212" height="44" rx="16" fill="#7c3aed"/>
+    <rect x="1008" y="183" width="212" height="16" fill="#7c3aed"/>
+    <text x="1114" y="183" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">4. Lena AI + Tools</text>
+  </g>
+  <text x="1024" y="228" font-size="14" font-weight="600" fill="#1e293b">Claude / GPT / DeepSeek</text>
+  <text x="1024" y="254" font-size="13" fill="#475569">• log_correction</text>
+  <text x="1024" y="276" font-size="13" fill="#475569">• add_vocabulary</text>
+  <text x="1024" y="298" font-size="13" fill="#475569">• set_learner_profile</text>
+  <text x="1024" y="320" font-size="13" fill="#475569">• switch_language</text>
+  <text x="1024" y="342" font-size="13" fill="#475569">• end_call</text>
+  <text x="1024" y="362" font-size="12" fill="#6d28d9" font-weight="600">1-turn recast, no markdown</text>
+
+  <!-- Box 5: SQLite Memory -->
+  <g filter="url(#shadow)">
+    <rect x="356" y="445" width="410" height="185" rx="16" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <rect x="356" y="445" width="410" height="42" rx="16" fill="#059669"/>
+    <rect x="356" y="471" width="410" height="16" fill="#059669"/>
+    <text x="561" y="472" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">5. SQLite Learner Memory (app/store.py)</text>
+  </g>
+  <text x="376" y="518" font-size="14" font-weight="600" fill="#1e293b">Privacy-First Persistence Across Calls</text>
+  <text x="376" y="544" font-size="14" fill="#475569">• Keyed by salted SHA-256 phone_key() — no raw numbers</text>
+  <text x="376" y="568" font-size="14" fill="#475569">• Stores name, CEFR level, goals, weak_spots, vocabulary</text>
+  <text x="376" y="592" font-size="14" fill="#475569">• Next call opens with personalised welcomeGreeting &amp; review</text>
+
+  <!-- Box 6: After-call Recap -->
+  <g filter="url(#shadow)">
+    <rect x="820" y="445" width="400" height="185" rx="16" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+    <rect x="820" y="445" width="400" height="42" rx="16" fill="#d97706"/>
+    <rect x="820" y="471" width="400" height="16" fill="#d97706"/>
+    <text x="1020" y="472" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">6. After-Call Recap (app/recap.py)</text>
+  </g>
+  <text x="840" y="518" font-size="14" font-weight="600" fill="#1e293b">SMS + Web Landing-Page Fallback</text>
+  <text x="840" y="544" font-size="14" fill="#475569">• Twilio SMS sends unguessable /recap/{token} link</text>
+  <text x="840" y="568" font-size="14" fill="#475569">• Fallback: "Latest recap" button on / (POST /api/recap-latest)</text>
+  <text x="840" y="592" font-size="14" fill="#475569">• HTML table: You said → Better → Type → Tip + New words</text>
+
+  <!-- Arrows -->
+  <line x1="294" y1="265" x2="352" y2="265" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="323" y="253" font-size="12" fill="#475569" text-anchor="middle">PSTN</text>
+
+  <line x1="626" y1="265" x2="684" y2="265" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)" marker-start="url(#arrow-blue)"/>
+  <text x="655" y="253" font-size="12" fill="#2563eb" text-anchor="middle">WSS</text>
+
+  <line x1="953" y1="265" x2="1004" y2="265" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="978" y="253" font-size="12" fill="#475569" text-anchor="middle">SSE</text>
+
+  <path d="M 760 375 L 760 412 L 561 412 L 561 441" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 885 375 L 885 412 L 1020 412 L 1020 441" fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Footer -->
+  <text x="64" y="684" font-size="14" fill="#64748b">Twilio Voice AI Hackathon (Track 1: The Voice AI Agent) · Built in Berlin · Open-source MIT License</text>
+</svg>
